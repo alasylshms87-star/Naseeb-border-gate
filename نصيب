@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة قدوم منفذ نصيب الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 20px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .gradient-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- شاشة المصادقة -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900">بوابة قدوم منفذ نصيب</h1>
+                <p class="text-sm text-slate-500 mt-1">نظام التشغيل، الضبط، والدعم الذكي</p>
+            </div>
+            <input type="password" id="admin-pass" placeholder="أدخل كلمة المرور (الافتراضية: 1234)" class="w-full p-4 mb-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-center text-lg font-mono">
+            <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-lg">دخول النظام</button>
+            <p id="login-error" class="text-red-500 text-xs mt-3 text-center hidden">كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.</p>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="gradient-header text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center font-bold text-lg">الشمري</div>
+                <div>
+                    <h1 class="text-lg font-bold">بوابة قدوم منفذ نصيب</h1>
+                    <p class="text-[10px] text-blue-300">منظومة الإدارة الذكية ومراقبة المنافذ</p>
+                </div>
+            </div>
+            <nav class="flex flex-wrap gap-1 bg-slate-800/60 p-1 rounded-lg">
+                <button onclick="switchTab('dashboard')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white shadow">لوحة الإشراف</button>
+                <button onclick="switchTab('entry')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">تسجيل العبور</button>
+                <button onclick="switchTab('incidents')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">الأحداث والضبط</button>
+                <button onclick="switchTab('search')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">البحث الشامل</button>
+                <button onclick="switchTab('ai')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">المساعد الذكي</button>
+                <button onclick="switchTab('proposals')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">المقترحات والأفكار</button>
+            </nav>
+            <div class="flex gap-2">
+                <button onclick="printReport()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1 shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    تصدير PDF
+                </button>
+                <button onclick="addSampleData()" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">بيانات تجريبية</button>
+                <button onclick="logout()" class="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-xs font-semibold">خروج</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6">
+
+        <!-- تبويب 1: لوحة الإشراف -->
+        <section id="tab-dashboard" class="tab-content active">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">لوحة الإشراف الميداني</h2>
+                <span id="live-clock" class="text-xs font-mono bg-slate-200 px-3 py-1 rounded text-slate-600 font-bold"></span>
+            </div>
+
+            <!-- المؤشرات -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="card bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold">إجمالي الحركات اليوم</p>
+                            <p id="stat-total" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+                        </div>
+                        <span class="p-2 bg-blue-100 text-blue-600 rounded-lg">📊</span>
+                    </div>
+                </div>
+
+                <div class="card bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold">نقطة الدخول للمنفذ</p>
+                            <p id="stat-entry" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+                        </div>
+                        <span class="p-2 bg-emerald-100 text-emerald-600 rounded-lg">🚛</span>
+                    </div>
+                </div>
+
+                <div class="card bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold">نقطة الدخول للقطر</p>
+                            <p id="stat-country" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+                        </div>
+                        <span class="p-2 bg-amber-100 text-amber-600 rounded-lg">🛂</span>
+                    </div>
+                </div>
+
+                <div class="card bg-gradient-to-br from-red-50 to-rose-50 border-red-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold">حالات الضبط والمخالفات</p>
+                            <p id="stat-incidents" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+                        </div>
+                        <span class="p-2 bg-red-100 text-red-600 rounded-lg">⚠️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مراقبة تدفق الأقسام -->
+            <div class="card mb-8">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-blue-600 rounded"></span>توزيع العمليات حسب الأقسام
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-slate-900 text-sm">الجمارك (نقطة الدخول للمنفذ)</span>
+                            <span class="text-xs text-blue-600 font-mono">تدقيق ثبوتيات</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">مسح ضوئي لبيانات الشحن، التحقق من الشاسيهات، ورسوم الترانزيت.</p>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-blue-600 h-2 rounded-full" id="progress-customs" style="width: 30%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-slate-900 text-sm">شؤون المسافرين (نقطة القطر)</span>
+                            <span class="text-xs text-emerald-600 font-mono">مطابقة أختام</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">فحص جوازات السفر، أختام الصالة الرسمية، ومطابقة بطاقات التكليف.</p>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-600 h-2 rounded-full" id="progress-passengers" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-slate-900 text-sm">الحماية والسلامة</span>
+                            <span class="text-xs text-red-600 font-mono">فرض النطاق</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">تأمين المسارات، منع الدخول العشوائي، والتدخل في حالات التجاوز.</p>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-red-600 h-2 rounded-full" id="progress-security" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- البيانات الحية السريعة -->
+            <div class="card">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-slate-800 rounded"></span>سجل التحركات المباشرة (آخر الحالات)
+                    </h3>
+                    <button onclick="switchTab('entry')" class="text-xs text-blue-600 hover:underline">تسجيل حركة جديدة ←</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">
+                                <th class="p-3">التوقيت</th>
+                                <th class="p-3">النقطة</th>
+                                <th class="p-3">الفئة</th>
+                                <th class="p-3">الاسم</th>
+                                <th class="p-3">رقم اللوحة</th>
+                                <th class="p-3">المواصفات</th>
+                                <th class="p-3">الحالة القانونية</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-entries-table" class="divide-y divide-slate-100 text-sm">
+                            <tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد بيانات مسجلة حالياً.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب 2: تسجيل الدخول (النظام المزدوج) -->
+        <section id="tab-entry" class="tab-content">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">تسجيل حركة العبور (إدارة النقطتين)</h2>
+            <div class="card">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">النقطة التشغيلية</label>
+                        <select id="reg-point" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 font-bold">
+                            <option value="نقطة الدخول للمنفذ" class="text-blue-900">نقطة الدخول للمنفذ (الجمارك والشحن والزوار)</option>
+                            <option value="نقطة الدخول للقطر" class="text-amber-900">نقطة الدخول للقطر (المغادرة للأراضي السورية)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">فئة العابرين</label>
+                        <select id="reg-category" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50">
+                            <option value="مسافرين">مسافرين</option>
+                            <option value="شحن تجاري">شحن تجاري</option>
+                            <option value="موظفين">موظفين</option>
+                            <option value="مخلصين جمركيين">مخلصين جمركيين</option>
+                            <option value="مراجعين">مراجعين (تكليف مكتب الاستعلامات)</option>
+                            <option value="وفود دبلوماسية/حكومية">وفود دبلوماسية/حكومية</option>
+                            <option value="منظمات دولية">منظمات دولية</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">الاسم الكامل / الجهة</label>
+                        <input type="text" id="reg-name" placeholder="اسم السائق أو المسؤول عن الوفد" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">رقم اللوحة</label>
+                        <input type="text" id="reg-plate" placeholder="أدخل رقم اللوحة (مثال: دمشق 123456)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">نوع المركبة</label>
+                        <input type="text" id="reg-type" placeholder="شاحنة، بولمان، سيارة سياحية..." class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">لون المركبة</label>
+                        <input type="text" id="reg-color" placeholder="أدخل اللون بدقة" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">الحالة الإجرائية والتكليف</label>
+                        <select id="reg-status" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold text-emerald-600">
+                            <option value="مستوفي ومطابق" class="text-emerald-600">مستوفي ومطابق (سليم)</option>
+                            <option value="تدقيق مطلوب" class="text-amber-600">تدقيق مطلوب (إجراءات)</option>
+                            <option value="مخالفة / تزوير" class="text-red-600">مخالفة / شبهة تزوير</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">رقم البيان الجمركي / QR</label>
+                        <input type="text" id="reg-qr" placeholder="امسح أو أدخل كود البيان الجمركي" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">ملاحظات التفتيش والتدقيق</label>
+                        <textarea id="reg-notes" placeholder="بيانات أرقام الشاسيهات، ملاحظات دورية الحماية والسلامة، تفاصيل التكليف..." class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none h-28 resize-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="saveEntry()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-xl transition shadow-lg flex items-center gap-2">
+                        <span>حفظ الحركة وتوثيق العبور</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب 3: الأحداث والضبط -->
+        <section id="tab-incidents" class="tab-content">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">سجل الحوادث، الاختراقات، والضبط الميداني</h2>
+            <div class="card">
+                <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-red-600 rounded"></span>توثيق مخالفة أو حادثة أمنية
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">اسم المعني بالمخالفة</label>
+                        <input type="text" id="inc-name" placeholder="الاسم الكامل" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">رقم المركبة المرتبطة</label>
+                        <input type="text" id="inc-plate" placeholder="رقم المركبة" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">نوع الحدث / المخالفة</label>
+                        <select id="inc-type" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none text-red-600 font-bold">
+                            <option value="دخول غير قانوني / تسلل">دخول غير قانوني / تسلل</option>
+                            <option value="تزوير وثائق / تكليف">تزوير وثائق / تكليف</option>
+                            <option value="حادث سير داخل المنفذ">حادث سير داخل المنفذ</option>
+                            <option value="تجاوز المسار المخصص">تجاوز المسار المخصص</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">إرفاق صورة الضبط / المركبة</label>
+                        <input type="file" id="inc-image" accept="image/*" class="w-full p-2 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">تفاصيل الإجراء المتخذ والتحويل للرقابة الداخلية</label>
+                        <textarea id="inc-details" placeholder="شرح تفصيلي للواقعة، الضباط المناوبين، الإجراءات القانونية المطبقة..." class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none h-28 resize-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="saveIncident()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-4 rounded-xl transition shadow-lg flex items-center gap-2">
+                        <span>توثيق الحادثة ورفع المرفق</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="font-bold text-slate-800 mb-6 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-slate-800 rounded"></span>الأرشيف الرقمي للمخالفات
+                </h3>
+                <div id="incidents-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <p class="text-slate-400 text-sm">لا توجد حوادث موثقة في الأرشيف.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب 4: البحث الشامل -->
+        <section id="tab-search" class="tab-content">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">البحث الاستعلامي الشامل</h2>
+            <div class="card">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">رقم اللوحة</label>
+                        <input type="text" id="search-plate" placeholder="بحث باللوحة..." class="w-full p-3 border border-slate-300 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">اسم المعني</label>
+                        <input type="text" id="search-name" placeholder="بحث بالاسم..." class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">التاريخ</label>
+                        <input type="date" id="search-date" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="performSearch()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold p-3.5 rounded-xl transition shadow">تنفيذ البحث</button>
+                    </div>
+                </div>
+
+                <div id="search-results" class="space-y-4">
+                    <p class="text-slate-400 text-sm text-center py-4">أدخل معايير البحث واضغط تنفيذ للحصول على النتائج.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب 5: المساعد الذكي (قاعدة سيناريوهات بروتوكولية مبنية) -->
+        <section id="tab-ai" class="tab-content">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">المساعد الذكي وتحسين القرار (Engine)</h2>
+            <div class="card">
+                <p class="text-sm text-slate-600 mb-6">نظام خبير يسترجع البروتوكولات الفورية استناداً إلى السيناريو المحدد لمنع التخبط الميداني:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+                    <button onclick="askAI('truck_surge')" class="p-4 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-right transition group">
+                        <span class="block text-sm font-bold text-slate-800 group-hover:text-blue-700">تكدس الشاحنات</span>
+                        <span class="text-xs text-slate-500">نقطة الدخول للمنفذ</span>
+                    </button>
+
+                    <button onclick="askAI('fake_permit')" class="p-4 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 rounded-xl text-right transition group">
+                        <span class="block text-sm font-bold text-slate-800 group-hover:text-red-700">تزوير تكليف</span>
+                        <span class="text-xs text-slate-500">شبهة وثائق مزورة</span>
+                    </button>
+
+                    <button onclick="askAI('vip_delegation')" class="p-4 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-right transition group">
+                        <span class="block text-sm font-bold text-slate-800 group-hover:text-amber-700">وفود دبلوماسية</span>
+                        <span class="text-xs text-slate-500">تنسيق دخول الأمم المتحدة</span>
+                    </button>
+
+                    <button onclick="askAI('jurisdiction_conflict')" class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-right transition group">
+                        <span class="block text-sm font-bold text-slate-800 group-hover:text-slate-900">تضارب صلاحيات</span>
+                        <span class="text-xs text-slate-500">بين الجمارك والمسافرين</span>
+                    </button>
+                    
+                    <button onclick="askAI('illegal_entry')" class="p-4 bg-slate-50 hover:bg-rose-50 border border-slate-200 rounded-xl text-right transition group">
+                        <span class="block text-sm font-bold text-slate-800 group-hover:text-rose-700">دخول خلسة</span>
+                        <span class="text-xs text-slate-500">محاولة تسلل</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-inner font-sans border-l-4 border-blue-500">
+                    <p class="text-xs text-blue-400 font-mono mb-2 uppercase tracking-wider">البروتوكول المعتمد للنظام الخبير:</p>
+                    <div id="ai-response" class="text-sm leading-relaxed text-slate-200 min-h-[120px] flex items-center">
+                        اختر أحد السيناريوهات المذكورة أعلاه ليقوم المحرك الذكي بعرض الخطوات التنفيذية المباشرة...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب 6: المقترحات والأفكار -->
+        <section id="tab-proposals" class="tab-content">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">قاعدة بيانات المقترحات الإدارية والرقابية</h2>
+            <div class="card">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">الجهة المستهدفة بالمقترح</label>
+                        <select id="prop-target" class="w-full p-3 border border-slate-300 rounded-xl bg-slate-50 font-bold focus:outline-none">
+                            <option value="إدارة المنفذ">إدارة المنفذ</option>
+                            <option value="الرقابة الداخلية">الرقابة الداخلية</option>
+                            <option value="تطوير الآليات والعمل الميداني">تطوير الآليات والعمل الميداني</option>
+                            <option value="الموارد البشرية والإشراف">الموارد البشرية والإشراف</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-end">
+                        <button onclick="saveProposal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3.5 rounded-xl transition shadow">إرسال وتخزين المقترح في القاعدة</button>
+                    </div>
+                </div>
+
+                <textarea id="prop-text" placeholder="اكتب صياغة المقترح التطويري أو المشكلة المرصودة مع الحل المقترح..." class="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none h-32 resize-none mb-6"></textarea>
+
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-emerald-600 rounded"></span>أرشيف المقترحات المسجلة
+                </h3>
+                <div id="proposals-list" class="space-y-4">
+                    <p class="text-slate-400 text-sm">لم يتم تسجيل أية مقترحات إضافية حتى الآن.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // قواعد البيانات المحلية (Local Data Models)
+        let entries = JSON.parse(localStorage.getItem('ns_entries')) || [];
+        let incidents = JSON.parse(localStorage.getItem('ns_incidents')) || [];
+        let proposals = JSON.parse(localStorage.getItem('ns_proposals')) || [];
+
+        // قاعدة معرفة الخبير الذكي (Expert Knowledge Engine)
+        const AI_KNOWLEDGE = {
+            'truck_surge': {
+                title: 'بروتوكول التعامل مع التكدس العالي للشاحنات',
+                steps: [
+                    '1. إعطاء الأولوية القصوى لإخلاء الساحة الفاصلة بين النقطتين.',
+                    '2. توجيه سيارات الموظفين والمراجعين نحو مسار جانبي مؤقت.',
+                    '3. تفعيل ضابط الجمارك المساعد على حاسوبه الخاص لتسريع أرقام الشاسيهات.',
+                    '4. التواصل مع الجانب المقابل (نقطة المغادرة) لتنسيق وتيرة الإدخال لمنع الاختناق.'
+                ]
+            },
+            'fake_permit': {
+                title: 'إجراءات التعامل مع وثيقة/تكليف مزور',
+                steps: [
+                    '1. التحفظ الفوري على الشخص وسحب الورقة المشبوهة دون إتلافها.',
+                    '2. استدعاء ضابط الحماية والسلامة لتأمين الشخص في غرفة المراجعة.',
+                    '3. الاتصال الفوري بمكتب الاستعلامات للمطابقة اللحظية مع سجلات الصدور.',
+                    '4. رفع تقرير إحالة خطي إلى قسم الرقابة الداخلية مع توثيق اسم الشخص ورقم مركبته.'
+                ]
+            },
+            'vip_delegation': {
+                title: 'بروتوكول استقبال الوفود الدبلوماسية والأممية',
+                steps: [
+                    '1. تبليغ ضابط المناوب وغرفة العمليات فور تلقي إشعار التحرك.',
+                    '2. تجهيز ممر خاص (معزول عن حركة الشحن الثقيل).',
+                    '3. مرافقة وفد الحماية والسلامة للموكب من الصفر وحتى الصالة المخصصة.',
+                    '4. تسهيل دخول المرافقين بعد مطابقة الأسماء مسبقاً مع كشوف التنسيق.'
+                ]
+            },
+            'jurisdiction_conflict': {
+                title: 'فض تضارب الصلاحيات الميداني',
+                steps: [
+                    '1. العودة المباشرة للاختصاص الأساسي: الشق الفني والمركبات يتبع الجمارك حصرياً.',
+                    '2. الشق الأمني الشخصي، التستر، أو التزوير يتبع الحماية والسلامة وشؤون المسافرين.',
+                    '3. في حال تقاطع الإجراءات، يُرجع القرار الفوري لمشرف البوابة (أنت) ميدانياً.',
+                    '4. توثيق نقطة الخلاف في سجل العمل اليومي لتفادي تكرارها إدارياً.'
+                ]
+            },
+            'illegal_entry': {
+                title: 'التعامل الفوري مع محاولات التسلل',
+                steps: [
+                    '1. إغلاق بوابة المسار فوراً بواسطة حواجز الحماية والسلامة.',
+                    '2. تطبيق قواعد الاشتباك الإجرائي وتطويق النقطة جغرافياً.',
+                    '3. إجراء مسح ميداني سريع محيط بالقنطرة والشاحنات المتوقفة.',
+                    '4. التحويل الفوري للأمن الجنائي التابع للمنفذ مع فتح تحقيق إداري مباشر.'
+                ]
+            }
+        };
+
+        // تشغيل الساعة الفورية
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleString('ar-SA');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // المصادقة
+        function login() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === '1234') {
+                document.getElementById('login-screen').classList.add('hidden');
+                refreshAll();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        // التبديل بين التبويبات
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-300');
+            });
+            event.currentTarget.classList.remove('text-slate-300');
+            event.currentTarget.classList.add('bg-blue-600', 'text-white', 'shadow');
+        }
+
+        // حفظ حركة الدخول
+        function saveEntry() {
+            const point = document.getElementById('reg-point').value;
+            const category = document.getElementById('reg-category').value;
+            const name = document.getElementById('reg-name').value;
+            const plate = document.getElementById('reg-plate').value;
+            const type = document.getElementById('reg-type').value;
+            const color = document.getElementById('reg-color').value;
+            const status = document.getElementById('reg-status').value;
+            const qr = document.getElementById('reg-qr').value;
+            const notes = document.getElementById('reg-notes').value;
+
+            if (!name && !plate) {
+                alert('يرجى إدخال اسم العابر أو رقم اللوحة على الأقل للتوثيق.');
+                return;
+            }
+
+            const item = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString('ar-SA'),
+                point, category, name, plate, type, color, status, qr, notes
+            };
+
+            entries.unshift(item);
+            localStorage.setItem('ns_entries', JSON.stringify(entries));
+            
+            // إعادة تعيين الحقول
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-plate').value = '';
+            document.getElementById('reg-type').value = '';
+            document.getElementById('reg-color').value = '';
+            document.getElementById('reg-qr').value = '';
+            document.getElementById('reg-notes').value = '';
+
+            refreshAll();
+            alert('تم توثيق الحالة بنجاح في المنظومة.');
+        }
+
+        // حفظ الحوادث مع تحويل الصورة إلى Base64
+        function saveIncident() {
+            const name = document.getElementById('inc-name').value;
+            const plate = document.getElementById('inc-plate').value;
+            const type = document.getElementById('inc-type').value;
+            const details = document.getElementById('inc-details').value;
+            const fileInput = document.getElementById('inc-image');
+
+            if (!name || !details) {
+                alert('يرجى ملء تفاصيل المخالفة واسم المعني.');
+                return;
+            }
+
+            if (fileInput.files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const inc = {
+                        id: Date.now(),
+                        date: new Date().toISOString().split('T')[0],
+                        time: new Date().toLocaleTimeString('ar-SA'),
+                        name, plate, type, details,
+                        image: e.target.result
+                    };
+                    incidents.unshift(inc);
+                    localStorage.setItem('ns_incidents', JSON.stringify(incidents));
+                    renderIncidents();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                const inc = {
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toLocaleTimeString('ar-SA'),
+                    name, plate, type, details,
+                    image: null
+                };
+                incidents.unshift(inc);
+                localStorage.setItem('ns_incidents', JSON.stringify(incidents));
+                renderIncidents();
+            }
+
+            document.getElementById('inc-name').value = '';
+            document.getElementById('inc-plate').value = '';
+            document.getElementById('inc-details').value = '';
+            fileInput.value = '';
+            alert('تم توثيق الحادثة في الأرشيف الأمني.');
+        }
+
+        // عرض الحوادث
+        function renderIncidents() {
+            const container = document.getElementById('incidents-list');
+            container.innerHTML = '';
+
+            if (incidents.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-sm col-span-2">لا توجد حوادث موثقة حتى الآن.</p>';
+                return;
+            }
+
+            incidents.forEach(inc => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">${inc.type}</span>
+                        <span class="text-xs text-slate-400 font-mono">${inc.date} | ${inc.time}</span>
+                    </div>
+                    <p class="font-bold text-slate-900 text-base mb-2">المعني: ${inc.name} <span class="text-xs text-slate-500 font-mono">(${inc.plate || 'دون مركبة'})</span></p>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">${inc.details}</p>
+                    ${inc.image ? `<div class="mt-4"><img src="${inc.image}" class="max-h-64 mx-auto rounded-lg border border-slate-300"></div>` : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // البحث الشامل
+        function performSearch() {
+            const plate = document.getElementById('search-plate').value.trim();
+            const name = document.getElementById('search-name').value.trim();
+            const date = document.getElementById('search-date').value;
+
+            const results = entries.filter(item => {
+                return (!plate || item.plate.includes(plate)) &&
+                       (!name || item.name.includes(name)) &&
+                       (!date || item.date === date);
+            });
+
+            const target = document.getElementById('search-results');
+            target.innerHTML = '';
+
+            if (results.length === 0) {
+                target.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-xl text-center">
+                        <p class="text-red-700 font-bold">لا توجد نتائج مطابقة لمعايير البحث المحددة.</p>
+                        <p class="text-xs text-red-500 mt-1">تأكد من كتابة الأرقام أو الأسماء بشكل صحيح.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tableRows = '';
+            results.forEach(item => {
+                tableRows += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-3 font-mono text-xs text-slate-600">${item.date} - ${item.time}</td>
+                        <td class="p-3 font-bold ${item.point.includes('للمنفذ') ? 'text-blue-700' : 'text-amber-700'}">${item.point}</td>
+                        <td class="p-3"><span class="bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded text-xs">${item.category}</span></td>
+                        <td class="p-3 font-semibold text-slate-900">${item.name || '-'}</td>
+                        <td class="p-3 font-mono font-bold text-slate-800">${item.plate || '-'}</td>
+                        <td class="p-3 text-xs text-slate-600">${item.type || ''} / ${item.color || ''}</td>
+                        <td class="p-3">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${item.status.includes('مطابق') ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                                ${item.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            target.innerHTML = `
+                <div class="card overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50 text-slate-700 text-xs uppercase">
+                                <th class="p-3">التوقيت</th>
+                                <th class="p-3">النقطة</th>
+                                <th class="p-3">الفئة</th>
+                                <th class="p-3">الاسم</th>
+                                <th class="p-3">اللوحة</th>
+                                <th class="p-3">المواصفات</th>
+                                <th class="p-3">الحالة القانونية</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table
+                </div>
+            `;
+        }
+
+        // محرك الذكاء الاصطناعي الخبير
+        function askAI(scenarioKey) {
+            const responseBox = document.getElementById('ai-response');
+            const scenario = AI_KNOWLEDGE[scenarioKey];
+
+            if (!scenario) return;
+
+            let htmlContent = `<div class="space-y-3">
+                <h4 class="font-bold text-blue-400 text-base flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    ${scenario.title}
+                </h4>
+                <ul class="space-y-2 text-xs md:text-sm text-slate-300">`;
+
+            scenario.steps.forEach(step => {
+                htmlContent += `<li class="p-2 bg-slate-800/80 rounded border-r-2 border-blue-500">${step}</li>`;
+            });
+
+            htmlContent += `</ul></div>`;
+            responseBox.innerHTML = htmlContent;
+        }
+
+        // المقترحات
+        function saveProposal() {
+            const target = document.getElementById('prop-target').value;
+            const text = document.getElementById('prop-text').value.trim();
+
+            if (!text) {
+                alert('يرجى كتابة نص المقترح قبل الإرسال.');
+                return;
+            }
+
+            const prop = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                target,
+                text
+            };
+
+            proposals.unshift(prop);
+            localStorage.setItem('ns_proposals', JSON.stringify(proposals));
+            document.getElementById('prop-text').value = '';
+            renderProposals();
+            alert('تم حفظ المقترح وإرساله إلى أرشيف القاعدة الإدارية.');
+        }
+
+        function renderProposals() {
+            const container = document.getElementById('proposals-list');
+            container.innerHTML = '';
+
+            if (proposals.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-sm">لا توجد مقترحات مسجلة.</p>';
+                return;
+            }
+
+            proposals.forEach(prop => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4';
+                div.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xs font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded">${prop.target}</span>
+                            <span class="text-xs text-slate-400 font-mono">${prop.date}</span>
+                        </div>
+                        <p class="text-slate-700 text-sm">${prop.text}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // التحديث الإحصائي والجدولي للوحة الإشراف
+        function refreshAll() {
+            document.getElementById('stat-total').innerText = entries.length;
+            document.getElementById('stat-entry').innerText = entries.filter(e => e.point.includes('للمنفذ')).length;
+            document.getElementById('stat-country').innerText = entries.filter(e => e.point.includes('للقطر')).length;
+            document.getElementById('stat-incidents').innerText = incidents.length;
+
+            const tbody = document.getElementById('dashboard-entries-table');
+            tbody.innerHTML = '';
+
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد بيانات مسجلة حالياً.</td></tr>';
+            } else {
+                entries.slice(0, 8).forEach(e => {
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-mono text-xs">${e.time}</td>
+                            <td class="p-3 font-bold ${e.point.includes('للمنفذ') ? 'text-blue-700' : 'text-amber-700'}">${e.point}</td>
+                            <td class="p-3"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">${e.category}</span></td>
+                            <td class="p-3">${e.name || '-'}</td>
+                            <td class="p-3 font-mono font-bold">${e.plate || '-'}</td>
+                            <td class="p-3 text-xs text-slate-500">${e.type || ''} (${e.color || ''})</td>
+                            <td class="p-3"><span class="text-xs font-bold px-2 py-0.5 rounded-full ${e.status.includes('مطابق') ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${e.status}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+
+            renderIncidents();
+            renderProposals();
+        }
+
+        // إضافة بيانات تجريبية (لاختبار النظام فوراً)
+        function addSampleData() {
+            if (entries.length > 0) return;
+            
+            entries = [
+                { id: 1, date: new Date().toISOString().split('T')[0], time: '10:15:20', point: 'نقطة الدخول للمنفذ', category: 'شحن تجاري', name: 'محمود الحريري', plate: 'دمشق 884712', type: 'شاحنة مرسيدس', color: 'أبيض', status: 'مستوفي ومطابق', qr: 'QR-SY-2026-9901', notes: 'شاحنة ترانزيت متجهة للصالة رقم 1' },
+                { id: 2, date: new Date().toISOString().split('T')[0], time: '11:05:40', point: 'نقطة الدخول للقطر', category: 'وفود دبلوماسية/حكومية', name: 'البعثة الأممية (UN)', plate: 'عمان 10045', type: 'سيارة مدرعة', color: 'أبيض', status: 'مستوفي ومطابق', qr: '-', notes: 'تنسيق مسبق، تم توجيه المسار الخاص' }
+            ];
+            incidents = [
+                { id: 1, date: new Date().toISOString().split('T')[0], time: '09:30', name: 'شخص غير مخول', plate: 'لا يوجد', type: 'دخول غير قانوني / تسلل', details: 'تمت المحاولة من الجور الشرقي للقنطرة، تمت السيطرة عليها من قبل دورية الحماية والسلامة وإبلاغ الرقابة.', image: null }
+            ];
+            localStorage.setItem('ns_entries', JSON.stringify(entries));
+            localStorage.setItem('ns_incidents', JSON.stringify(incidents));
+            refreshAll();
+            alert('تم تحميل بيانات تجريبية لمحاكاة سير العمل.');
+        }
+
+        // الطباعة وتوليد التقرير
+        function printReport() {
+            window.print();
+        }
+
+        // التشغيل المبدئي
+        refreshAll();
+    </script>
+</body>
+</html>
